@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 BRAWL STARS - Ultimate Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 1400px;
+            background: #1a1a2e;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .game-header {
+            background: linear-gradient(90deg, #e94560, #f27121);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            height: calc(100vh - 120px);
+            max-height: 900px;
+        }
+
+        /* ===== LEFT PANEL ===== */
+        .left-panel {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid #e94560;
+            border-radius: 15px;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .panel-title {
+            color: #f27121;
+            font-weight: bold;
+            font-size: 18px;
+            border-bottom: 2px solid #e94560;
+            padding-bottom: 10px;
+        }
+
+        .brawler-card {
+            background: linear-gradient(135deg, rgba(233,69,96,0.3) 0%, rgba(242,113,33,0.3) 100%);
+            border: 2px solid #e94560;
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .brawler-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(233,69,96,0.5);
+        }
+
+        .brawler-card.selected {
+            background: linear-gradient(135deg, #e94560, #f27121);
+            border-color: #ffff00;
+            box-shadow: 0 0 30px #ffff00;
+        }
+
+        .brawler-sprite {
+            font-size: 50px;
+            margin-bottom: 8px;
+        }
+
+        .brawler-name {
+            color: #fff;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .brawler-stats {
+            display: flex;
+            justify-content: space-around;
+            font-size: 10px;
+            color: #ffff00;
+        }
+
+        .ultimate-info {
+            background: rgba(255,215,0,0.2);
+            border: 1px solid #ffff00;
+            border-radius: 5px;
+            padding: 5px;
+            font-size: 10px;
+            color: #ffff00;
+            margin-top: 5px;
+        }
+
+        /* ===== GAME AREA ===== */
+        .game-area-wrapper {
+            position: relative;
+            background: #000;
+            border: 3px solid #00ff88;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 0 50px rgba(0,255,136,0.2);
+        }
+
+        .game-canvas {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            cursor: crosshair;
+        }
+
+        .world {
+            position: absolute;
+            width: 2000px;
+            height: 2000px;
+        }
+
+        .map-bountyHeist {
+            background: linear-gradient(135deg, #2d5016 0%, #3a6b1f 100%);
+        }
+
+        .map-showdown {
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+        }
+
+        .map-heist {
+            background: linear-gradient(135deg, #1a1a3e 0%, #2d2d5f 100%);
+        }
+
+        .wall {
+            position: absolute;
+            background: rgba(100,100,100,0.5);
+            border: 2px solid #666;
+        }
+
+        .player {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            z-index: 100;
+        }
+
+        .player.player1 {
+            background: radial-gradient(circle at 30% 30%, rgba(255,200,100,0.9) 0%, rgba(255,100,50,0.7) 100%);
+            border: 3px solid #ffaa00;
+            box-shadow: 0 0 15px #ffaa00, inset -2px -2px 5px rgba(0,0,0,0.3);
+        }
+
+        .player.ai {
+            background: radial-gradient(circle at 30% 30%, rgba(150,100,255,0.9) 0%, rgba(100,50,255,0.7) 100%);
+            border: 3px solid #c238a8;
+            box-shadow: 0 0 15px #c238a8, inset -2px -2px 5px rgba(0,0,0,0.3);
+        }
+
+        .player-health {
+            position: absolute;
+            top: -35px;
+            width: 50px;
+            height: 8px;
+            background: #333;
+            border-radius: 5px;
+            border: 2px solid #00ff88;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0,255,136,0.5);
+        }
+
+        .player-health-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00ffff);
+            width: 100%;
+            transition: width 0.2s;
+        }
+
+        .player-ult {
+            position: absolute;
+            top: -50px;
+            right: -10px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffff00;
+            border: 2px solid #ff0000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            box-shadow: 0 0 10px #ffff00;
+        }
+
+        .player-ult.ready {
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .player-name {
+            position: absolute;
+            bottom: -25px;
+            font-size: 10px;
+            color: #fff;
+            white-space: nowrap;
+            text-shadow: 0 0 3px #000;
+            font-weight: bold;
+        }
+
+        .trajectory {
+            position: absolute;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .trajectory-line {
+            position: absolute;
+            border: 1px dashed;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .trajectory-point {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .bullet {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 50;
+        }
+
+        .bullet-shelly {
+            width: 14px;
+            height: 14px;
+            background: radial-gradient(circle at 30% 30%, #ffaa44, #ff6b6b);
+            box-shadow: 0 0 12px #ff6b6b;
+        }
+
+        .bullet-colt {
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle at 30% 30%, #ffdd44, #ffaa00);
+            box-shadow: 0 0 10px #ffaa00;
+        }
+
+        .bullet-nita {
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle at 30% 30%, #ff9944, #ff6600);
+            box-shadow: 0 0 11px #ff6600;
+        }
+
+        .bullet-frank {
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle at 30% 30%, #ff4444, #cc0000);
+            box-shadow: 0 0 14px #ff0000;
+        }
+
+        .bullet-enemy {
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle at 30% 30%, #da77f2, #c238a8);
+            box-shadow: 0 0 12px #da77f2;
+        }
+
+        .ultimate-effect {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 80;
+            animation: ultEffect 0.8s ease-out forwards;
+        }
+
+        @keyframes ultEffect {
+            0% {
+                transform: scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        .explosion {
+            position: absolute;
+            font-size: 24px;
+            animation: explode 0.6s ease-out forwards;
+            pointer-events: none;
+            z-index: 150;
+        }
+
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        .damage-number {
+            position: absolute;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            z-index: 200;
+            font-size: 16px;
+            text-shadow: 0 0 5px rgba(0,0,0,0.8);
+        }
+
+        .damage-red { color: #ff6b6b; }
+        .damage-green { color: #51cf66; }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-60px) scale(0.5); }
+        }
+
+        /* ===== RIGHT PANEL ===== */
+        .right-panel {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid #e94560;
+            border-radius: 15px;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #f27121;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .stat-name {
+            color: #f27121;
+            font-size: 11px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            color: #ffff00;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .ultimate-bar {
+            background: rgba(0,0,0,0.5);
+            border: 2px solid #ffff00;
+            border-radius: 8px;
+            padding: 8px;
+            margin-top: 10px;
+        }
+
+        .ult-progress {
+            width: 100%;
+            height: 12px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .ult-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000, #ffff00);
+            width: 0%;
+            transition: width 0.2s;
+            box-shadow: inset 0 0 5px rgba(255,255,0,0.5);
+        }
+
+        .map-selector {
+            display: flex;
+            gap: 8px;
+        }
+
+        .map-btn {
+            flex: 1;
+            padding: 8px;
+            background: rgba(233,69,96,0.3);
+            border: 2px solid #e94560;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .map-btn:hover {
+            background: rgba(233,69,96,0.6);
+        }
+
+        .map-btn.active {
+            background: #e94560;
+            box-shadow: 0 0 15px #e94560;
+        }
+
+        .battle-log {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #00ff88;
+            border-radius: 8px;
+            padding: 10px;
+            max-height: 120px;
+            overflow-y: auto;
+            font-size: 10px;
+        }
+
+        .log-entry {
+            color: #00ff88;
+            margin: 3px 0;
+            padding: 2px;
+            border-left: 2px solid #f27121;
+            padding-left: 6px;
+        }
+
+        .log-entry.kill {
+            color: #ffff00;
+            border-left-color: #ffff00;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 90px;
+            padding: 10px;
+            background: linear-gradient(135deg, #e94560, #f27121);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(233,69,96,0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(233,69,96,0.5);
+        }
+
+        .ult-btn {
+            background: linear-gradient(135deg, #ffff00, #ff0000);
+            color: #000;
+            margin-top: 5px;
+        }
+
+        .ult-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 3px solid #e94560;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            color: white;
+        }
+
+        .modal-title {
+            font-size: 32px;
+            color: #f27121;
+            margin-bottom: 15px;
+        }
+
+        .modal-text {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-buttons .btn {
+            flex: 1;
+        }
+
+        .ammo-display {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: #ffff00;
+            font-weight: bold;
+            font-size: 14px;
+            z-index: 300;
+            background: rgba(0,0,0,0.7);
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 2px solid #ffff00;
+            text-shadow: 0 0 5px #ffff00;
+        }
+
+        @media (max-width: 1200px) {
+            .content {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .game-area-wrapper {
+                min-height: 400px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #e94560;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="header-title">🎮 BRAWL STARS</div>
+            <div class="header-stats">
+                <div class="stat">💰 <span id="creditsDisplay">0</span></div>
+                <div class="stat">⭐ <span id="levelDisplay">1</span></div>
+                <div class="stat">🎖️ <span id="winsDisplay">0</span></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- LEFT PANEL -->
+            <div class="left-panel">
+                <div class="panel-title">⚔️ SELECT BRAWLER</div>
+                <div id="brawlersList"></div>
+            </div>
+
+            <!-- CENTER - GAME AREA -->
+            <div class="game-area-wrapper">
+                <div class="ammo-display" id="ammoDisplay">Ammo: 0</div>
+                <div class="game-canvas" id="gameCanvas">
+                    <div class="world" id="world"></div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div class="right-panel">
+                <div class="panel-title">🗺️ SELECT MAP</div>
+                <div class="map-selector">
+                    <button class="map-btn active" onclick="selectMap('bountyHeist')">🌲</button>
+                    <button class="map-btn" onclick="selectMap('showdown')">🏜️</button>
+                    <button class="map-btn" onclick="selectMap('heist')">🏛️</button>
+                </div>
+
+                <div class="panel-title">📊 STATS</div>
+                <div class="stat-box">
+                    <div class="stat-name">Your Health</div>
+                    <div class="stat-value" id="playerHealthDisplay">100</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-name">Damage Dealt</div>
+                    <div class="stat-value" id="damageDealtDisplay">0</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-name">Ultimate</div>
+                    <div class="ultimate-bar">
+                        <div class="ult-progress">
+                            <div class="ult-fill" id="ultFill"></div>
+                        </div>
+                    </div>
+                    <button class="btn ult-btn" id="ultBtn" onclick="useUltimate()" disabled>⚡ ULTIMATE (E)</button>
+                </div>
+
+                <div class="panel-title">⚔️ BATTLE LOG</div>
+                <div class="battle-log" id="battleLog"></div>
+
+                <div class="button-group">
+                    <button class="btn" onclick="startBattle()">▶️ START</button>
+                    <button class="btn" onclick="resetGame()">🔄 RESET</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div class="modal hidden" id="gameOverModal">
+        <div class="modal-content">
+            <div class="modal-title" id="modalTitle">VICTORY!</div>
+            <div class="modal-text" id="modalText">You defeated all enemies!</div>
+            <div style="margin: 10px 0; color: #ffff00;">
+                <strong>Credits Earned: <span id="creditsEarned">0</span></strong>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn" onclick="startBattle()">PLAY AGAIN</button>
+                <button class="btn" onclick="closeModal()">BACK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== BRAWLERS DATABASE ==========
+        const BRAWLERS = {
+            shelly: {
+                name: 'Shelly',
+                emoji: '🔫',
+                health: 150,
+                damage: 30,
+                speed: 2,
+                shootRange: 250,
+                shootCooldown: 900,
+                bulletSpeed: 5.5,
+                bulletsPerShot: 8,
+                spread: 25,
+                ultimate: {
+                    name: 'Shellshock',
+                    desc: 'Создает ударную волну',
+                    damage: 60,
+                    radius: 150,
+                    cooldown: 8000
+                }
+            },
+            colt: {
+                name: 'Colt',
+                emoji: '🤠',
+                health: 100,
+                damage: 18,
+                speed: 3,
+                shootRange: 350,
+                shootCooldown: 500,
+                bulletSpeed: 7,
+                bulletsPerShot: 1,
+                spread: 0,
+                ultimate: {
+                    name: 'Quickdraw',
+                    desc: 'Быстрый тройной выстрел',
+                    damage: 45,
+                    radius: 200,
+                    cooldown: 7000
+                }
+            },
+            nita: {
+                name: 'Nita',
+                emoji: '🐻',
+                health: 200,
+                damage: 32,
+                speed: 2.2,
+                shootRange: 280,
+                shootCooldown: 1100,
+                bulletSpeed: 5.5,
+                bulletsPerShot: 1,
+                spread: 0,
+                ultimate: {
+                    name: 'Hyperbeam',
+                    desc: 'Луч энергии',
+                    damage: 80,
+                    radius: 250,
+                    cooldown: 8500
+                }
+            },
+            frank: {
+                name: 'Frank',
+                emoji: '💪',
+                health: 320,
+                damage: 45,
+                speed: 1.5,
+                shootRange: 180,
+                shootCooldown: 1400,
+                bulletSpeed: 4,
+                bulletsPerShot: 1,
+                spread: 0,
+                ultimate: {
+                    name: 'Power Punch',
+                    desc: 'Мощный удар с откатом',
+                    damage: 100,
+                    radius: 180,
+                    cooldown: 9000
+                }
+            },
+            barley: {
+                name: 'Barley',
+                emoji: '🍺',
+                health: 140,
+                damage: 28,
+                speed: 2.1,
+                shootRange: 320,
+                shootCooldown: 800,
+                bulletSpeed: 5,
+                bulletsPerShot: 3,
+                spread: 15,
+                ultimate: {
+                    name: 'Molotov',
+                    desc: 'Огненный взрыв',
+                    damage: 50,
+                    radius: 200,
+                    cooldown: 8000
+                }
+            },
+            bo: {
+                name: 'Bo',
+                emoji: '🏹',
+                health: 160,
+                damage: 26,
+                speed: 2.3,
+                shootRange: 340,
+                shootCooldown: 700,
+                bulletSpeed: 6.5,
+                bulletsPerShot: 3,
+                spread: 20,
+                ultimate: {
+                    name: 'Super',
+                    desc: 'Мегавзрыв',
+                    damage: 70,
+                    radius: 220,
+                    cooldown: 8000
+                }
+            }
+        };
+
+        // ========== GAME STATE ==========
+        const gameState = {
+            isRunning: false,
+            selectedBrawler: 'shelly',
+            selectedMap: 'bountyHeist',
+            player: null,
+            enemies: [],
+            bullets: [],
+            walls: [],
+            gameStats: {
+                credits: 0,
+                level: 1,
+                wins: 0,
+                damageDealt: 0,
+                enemiesDefeated: 0
+            },
+            battleLog: [],
+            cameraX: 0,
+            cameraY: 0
+        };
+
+        // ========== PLAYER CLASS ==========
+        class Player {
+            constructor(brawler, x, y) {
+                this.brawler = brawler;
+                this.x = x;
+                this.y = y;
+                this.vx = 0;
+                this.vy = 0;
+                this.health = brawler.health;
+                this.maxHealth = brawler.health;
+                this.lastShoot = 0;
+                this.element = null;
+                this.healthBarElement = null;
+                this.ultElement = null;
+                this.ammo = 8;
+                this.maxAmmo = 8;
+                this.lastAmmoRecharge = 0;
+                this.ultimateCharge = 0;
+                this.maxUltimate = 100;
+                this.lastUltimate = 0;
+                this.isAlive = true;
+            }
+
+            update(keys) {
+                if (!this.isAlive) return;
+
+                this.vx = 0;
+                this.vy = 0;
+                if (keys['ArrowUp'] || keys['w'] || keys['W']) this.vy = -this.brawler.speed;
+                if (keys['ArrowDown'] || keys['s'] || keys['S']) this.vy = this.brawler.speed;
+                if (keys['ArrowLeft'] || keys['a'] || keys['A']) this.vx = -this.brawler.speed;
+                if (keys['ArrowRight'] || keys['d'] || keys['D']) this.vx = this.brawler.speed;
+
+                const newX = this.x + this.vx;
+                const newY = this.y + this.vy;
+
+                if (!this.checkWallCollision(newX, newY)) {
+                    this.x = Math.max(30, Math.min(2000 - 30, newX));
+                    this.y = Math.max(30, Math.min(2000 - 30, newY));
+                }
+
+                const now = Date.now();
+                if (this.ammo < this.maxAmmo && now - this.lastAmmoRecharge > 500) {
+                    this.ammo++;
+                    this.lastAmmoRecharge = now;
+                }
+
+                this.render();
+            }
+
+            checkWallCollision(x, y) {
+                for (let wall of gameState.walls) {
+                    if (x > wall.x && x < wall.x + wall.w &&
+                        y > wall.y && y < wall.y + wall.h) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            shoot(targetX, targetY) {
+                if (this.ammo <= 0 || !this.isAlive) return;
+
+                const now = Date.now();
+                if (now - this.lastShoot < this.brawler.shootCooldown) return;
+
+                const dist = Math.hypot(targetX - this.x, targetY - this.y);
+                if (dist > this.brawler.shootRange) return;
+
+                this.lastShoot = now;
+                this.ammo--;
+                this.ultimateCharge = Math.min(this.maxUltimate, this.ultimateCharge + 10);
+
+                for (let i = 0; i < this.brawler.bulletsPerShot; i++) {
+                    const angle = Math.atan2(targetY - this.y, targetX - this.x);
+                    const spreadAngle = (i - (this.brawler.bulletsPerShot - 1) / 2) * (this.brawler.spread * Math.PI / 180);
+                    const finalAngle = angle + spreadAngle;
+
+                    const vx = Math.cos(finalAngle) * this.brawler.bulletSpeed;
+                    const vy = Math.sin(finalAngle) * this.brawler.bulletSpeed;
+
+                    gameState.bullets.push({
+                        x: this.x,
+                        y: this.y,
+                        vx,
+                        vy,
+                        damage: this.brawler.damage,
+                        owner: 'player',
+                        brawlerName: this.brawler.name.toLowerCase(),
+                        lifetime: 300,
+                        element: null
+                    });
+                }
+
+                updateUltBar();
+            }
+
+            useUltimate() {
+                if (this.ultimateCharge < this.maxUltimate || !this.isAlive) return;
+
+                const ult = this.brawler.ultimate;
+                this.ultimateCharge = 0;
+                this.lastUltimate = Date.now();
+
+                // Создаем эффект ульты
+                const effect = document.createElement('div');
+                effect.className = 'ultimate-effect';
+                effect.style.left = (this.x - gameState.cameraX) + 'px';
+                effect.style.top = (this.y - gameState.cameraY) + 'px';
+                effect.style.width = ult.radius * 2 + 'px';
+                effect.style.height = ult.radius * 2 + 'px';
+                effect.style.background = 'radial-gradient(circle, rgba(255,255,0,0.8) 0%, rgba(255,0,0,0) 100%)';
+                document.getElementById('gameCanvas').appendChild(effect);
+                setTimeout(() => effect.remove(), 800);
+
+                // Урон врагам в радиусе
+                for (let enemy of gameState.enemies) {
+                    const dist = Math.hypot(enemy.x - this.x, enemy.y - this.y);
+                    if (dist < ult.radius) {
+                        if (enemy.takeDamage(ult.damage)) {
+                            enemy.remove();
+                            gameState.enemies.splice(gameState.enemies.indexOf(enemy), 1);
+                            addLog(`⚡ ${enemy.brawler.name} defeated by ultimate!`);
+                        }
+                    }
+                }
+
+                updateUltBar();
+                addLog(`💥 ${this.brawler.name} used ${ult.name}!`);
+            }
+
+            takeDamage(damage) {
+                this.health -= damage;
+                this.updateHealthBar();
+                if (this.health <= 0) {
+                    this.isAlive = false;
+                    return true;
+                }
+                return false;
+            }
+
+            updateHealthBar() {
+                if (this.healthBarElement) {
+                    const percent = (this.health / this.maxHealth) * 100;
+                    this.healthBarElement.querySelector('.player-health-bar').style.width = percent + '%';
+                }
+            }
+
+            render() {
+                const screenX = this.x - gameState.cameraX;
+                const screenY = this.y - gameState.cameraY;
+
+                if (!this.element) {
+                    this.element = document.createElement('div');
+                    this.element.className = 'player player1';
+                    this.element.innerHTML = this.brawler.emoji;
+
+                    this.healthBarElement = document.createElement('div');
+                    this.healthBarElement.className = 'player-health';
+                    this.healthBarElement.innerHTML = '<div class="player-health-bar"></div>';
+                    this.element.appendChild(this.healthBarElement);
+
+                    this.ultElement = document.createElement('div');
+                    this.ultElement.className = 'player-ult';
+                    this.ultElement.textContent = '⚡';
+                    this.element.appendChild(this.ultElement);
+
+                    const nameEl = document.createElement('div');
+                    nameEl.className = 'player-name';
+                    nameEl.textContent = this.brawler.name;
+                    this.element.appendChild(nameEl);
+
+                    document.getElementById('gameCanvas').appendChild(this.element);
+                }
+
+                this.element.style.left = (screenX - 22.5) + 'px';
+                this.element.style.top = (screenY - 22.5) + 'px';
+                this.updateHealthBar();
+
+                if (this.ultimateCharge >= this.maxUltimate) {
+                    this.ultElement.classList.add('ready');
+                } else {
+                    this.ultElement.classList.remove('ready');
+                }
+
+                document.getElementById('ammoDisplay').textContent = `Ammo: ${this.ammo}/${this.maxAmmo}`;
+            }
+        }
+
+        // ========== ENEMY CLASS ==========
+        class Enemy {
+            constructor(brawlerName, x, y) {
+                const brawler = BRAWLERS[brawlerName];
+                this.brawler = brawler;
+                this.brawlerName = brawlerName;
+                this.x = x;
+                this.y = y;
+                this.health = brawler.health * 0.7;
+                this.maxHealth = this.health;
+                this.lastShoot = 0;
+                this.shootTimer = 0;
+                this.element = null;
+                this.healthBarElement = null;
+                this.target = null;
+                this.ultimateCharge = 0;
+                this.maxUltimate = 100;
+                this.isAlive = true;
+            }
+
+            update(player) {
+                if (!this.isAlive) return;
+
+                // Выбираем цель (игрок или враг)
+                let closestTarget = null;
+                let closestDist = Infinity;
+
+                if (player && player.isAlive) {
+                    const dist = Math.hypot(player.x - this.x, player.y - this.y);
+                    if (dist < closestDist) {
+                        closestDist = dist;
+                        closestTarget = player;
+                    }
+                }
+
+                // Враги сражаются друг с другом
+                for (let enemy of gameState.enemies) {
+                    if (enemy === this || !enemy.isAlive) continue;
+                    const dist = Math.hypot(enemy.x - this.x, enemy.y - this.y);
+                    if (dist < closestDist) {
+                        closestDist = dist;
+                        closestTarget = enemy;
+                    }
+                }
+
+                this.target = closestTarget;
+
+                if (this.target && closestDist > 100) {
+                    const angle = Math.atan2(this.target.y - this.y, this.target.x - this.x);
+                    const newX = this.x + Math.cos(angle) * (this.brawler.speed * 0.6);
+                    const newY = this.y + Math.sin(angle) * (this.brawler.speed * 0.6);
+                    if (!this.checkWallCollision(newX, newY)) {
+                        this.x = newX;
+                        this.y = newY;
+                    }
+                }
+
+                this.shootTimer++;
+                if (this.shootTimer > 50 && this.target) {
+                    this.shoot();
+                    this.shootTimer = 0;
+                }
+
+                this.render();
+            }
+
+            checkWallCollision(x, y) {
+                for (let wall of gameState.walls) {
+                    if (x > wall.x && x < wall.x + wall.w &&
+                        y > wall.y && y < wall.y + wall.h) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            shoot() {
+                const now = Date.now();
+                if (now - this.lastShoot < this.brawler.shootCooldown || !this.target) return;
+
+                const dist = Math.hypot(this.target.x - this.x, this.target.y - this.y);
+                if (dist > this.brawler.shootRange) return;
+
+                this.lastShoot = now;
+                this.ultimateCharge = Math.min(this.maxUltimate, this.ultimateCharge + 10);
+
+                for (let i = 0; i < this.brawler.bulletsPerShot; i++) {
+                    const angle = Math.atan2(this.target.y - this.y, this.target.x - this.x);
+                    const spreadAngle = (i - (this.brawler.bulletsPerShot - 1) / 2) * (this.brawler.spread * Math.PI / 180);
+                    const finalAngle = angle + spreadAngle;
+
+                    const vx = Math.cos(finalAngle) * this.brawler.bulletSpeed;
+                    const vy = Math.sin(finalAngle) * this.brawler.bulletSpeed;
+
+                    gameState.bullets.push({
+                        x: this.x,
+                        y: this.y,
+                        vx,
+                        vy,
+                        damage: this.brawler.damage * 0.5,
+                        owner: 'enemy',
+                        brawlerName: this.brawlerName,
+                        lifetime: 300,
+                        element: null
+                    });
+                }
+            }
+
+            takeDamage(damage) {
+                this.health -= damage;
+                this.updateHealthBar();
+                if (this.health <= 0) {
+                    this.isAlive = false;
+                    return true;
+                }
+                return false;
+            }
+
+            updateHealthBar() {
+                if (this.healthBarElement) {
+                    const percent = (this.health / this.maxHealth) * 100;
+                    this.healthBarElement.querySelector('.player-health-bar').style.width = percent + '%';
+                }
+            }
+
+            render() {
+                const screenX = this.x - gameState.cameraX;
+                const screenY = this.y - gameState.cameraY;
+
+                if (!this.element) {
+                    this.element = document.createElement('div');
+                    this.element.className = 'player ai';
+                    this.element.innerHTML = this.brawler.emoji;
+
+                    this.healthBarElement = document.createElement('div');
+                    this.healthBarElement.className = 'player-health';
+                    this.healthBarElement.innerHTML = '<div class="player-health-bar"></div>';
+                    this.element.appendChild(this.healthBarElement);
+
+                    const nameEl = document.createElement('div');
+                    nameEl.className = 'player-name';
+                    nameEl.textContent = this.brawler.name;
+                    this.element.appendChild(nameEl);
+
+                    document.getElementById('gameCanvas').appendChild(this.element);
+                }
+
+                this.element.style.left = (screenX - 22.5) + 'px';
+                this.element.style.top = (screenY - 22.5) + 'px';
+                this.updateHealthBar();
+
+                if (!this.isAlive) {
+                    this.element.style.opacity = '0.3';
+                }
+            }
+
+            remove() {
+                if (this.element) this.element.remove();
+            }
+        }
+
+        // ========== RENDER BRAWLERS ===== //
+        function renderBrawlers() {
+            const list = document.getElementById('brawlersList');
+            list.innerHTML = '';
+
+            Object.entries(BRAWLERS).forEach(([key, brawler]) => {
+                const card = document.createElement('div');
+                card.className = `brawler-card ${gameState.selectedBrawler === key ? 'selected' : ''}`;
+                card.innerHTML = `
+                    <div class="brawler-sprite">${brawler.emoji}</div>
+                    <div class="brawler-name">${brawler.name}</div>
+                    <div class="brawler-stats">
+                        <span>⚔️ ${brawler.damage}</span>
+                        <span>❤️ ${brawler.health}</span>
+                    </div>
+                    <div class="ultimate-info">⚡ ${brawler.ultimate.name}</div>
+                `;
+                card.onclick = () => selectBrawler(key);
+                list.appendChild(card);
+            });
+        }
+
+        function selectBrawler(brawlerKey) {
+            gameState.selectedBrawler = brawlerKey;
+            renderBrawlers();
+        }
+
+        function selectMap(mapName) {
+            gameState.selectedMap = mapName;
+            document.querySelectorAll('.map-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // ========== GAME LOGIC ==========
+        const keys = {};
+
+        window.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            if (e.key.toLowerCase() === 'e') {
+                useUltimate();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        let mouseX = 0;
+        let mouseY = 0;
+
+        document.getElementById('gameCanvas').addEventListener('mousemove', (e) => {
+            const rect = document.getElementById('gameCanvas').getBoundingClientRect();
+            mouseX = e.clientX - rect.left + gameState.cameraX;
+            mouseY = e.clientY - rect.top + gameState.cameraY;
+
+            if (gameState.isRunning && gameState.player && gameState.player.isAlive) {
+                drawTrajectory();
+            }
+        });
+
+        document.getElementById('gameCanvas').addEventListener('click', () => {
+            if (gameState.isRunning && gameState.player && gameState.player.isAlive) {
+                gameState.player.shoot(mouseX, mouseY);
+            }
+        });
+
+        function drawTrajectory() {
+            if (!gameState.player) return;
+
+            document.querySelectorAll('.trajectory-line').forEach(el => el.remove());
+            document.querySelectorAll('.trajectory-point').forEach(el => el.remove());
+
+            const dist = Math.hypot(mouseX - gameState.player.x, mouseY - gameState.player.y);
+            if (dist > gameState.player.brawler.shootRange) return;
+
+            // Рисуем линию траектории
+            const canvas = document.getElementById('gameCanvas');
+            const screenX1 = gameState.player.x - gameState.cameraX;
+            const screenY1 = gameState.player.y - gameState.cameraY;
+            const screenX2 = mouseX - gameState.cameraX;
+            const screenY2 = mouseY - gameState.cameraY;
+
+            const angle = Math.atan2(screenY2 - screenY1, screenX2 - screenX1);
+            const actualDist = Math.hypot(screenX2 - screenX1, screenY2 - screenY1);
+
+            const line = document.createElement('div');
+            line.className = 'trajectory-line';
+            line.style.left = screenX1 + 'px';
+            line.style.top = screenY1 + 'px';
+            line.style.width = actualDist + 'px';
+            line.style.borderColor = '#ffff00';
+            line.style.transform = `rotate(${angle}rad)`;
+            line.style.transformOrigin = '0 0';
+            line.style.borderTopStyle = 'dashed';
+            canvas.appendChild(line);
+
+            // Точки траектории
+            for (let i = 0; i <= 5; i++) {
+                const x = screenX1 + Math.cos(angle) * (actualDist / 5) * i;
+                const y = screenY1 + Math.sin(angle) * (actualDist / 5) * i;
+
+                const point = document.createElement('div');
+                point.className = 'trajectory-point';
+                point.style.left = (x - 3) + 'px';
+                point.style.top = (y - 3) + 'px';
+                point.style.background = '#ffff00';
+                canvas.appendChild(point);
+            }
+        }
+
+        function updateCamera() {
+            if (!gameState.player) return;
+
+            const canvas = document.getElementById('gameCanvas');
+            const viewWidth = canvas.offsetWidth;
+            const viewHeight = canvas.offsetHeight;
+
+            gameState.cameraX = gameState.player.x - viewWidth / 2;
+            gameState.cameraY = gameState.player.y - viewHeight / 2;
+
+            gameState.cameraX = Math.max(0, Math.min(2000 - viewWidth, gameState.cameraX));
+            gameState.cameraY = Math.max(0, Math.min(2000 - viewHeight, gameState.cameraY));
+        }
+
+        function addLog(message) {
+            gameState.battleLog.unshift(message);
+            if (gameState.battleLog.length > 8) gameState.battleLog.pop();
+
+            const log = document.getElementById('battleLog');
+            log.innerHTML = gameState.battleLog.map(msg => {
+                let logType = 'log-entry';
+                if (msg.includes('⚡') || msg.includes('💥')) logType += ' kill';
+                return `<div class="${logType}">${msg}</div>`;
+            }).join('');
+        }
+
+        function updateUltBar() {
+            if (!gameState.player) return;
+            const percent = (gameState.player.ultimateCharge / gameState.player.maxUltimate) * 100;
+            document.getElementById('ultFill').style.width = percent + '%';
+            document.getElementById('ultBtn').disabled = gameState.player.ultimateCharge < gameState.player.maxUltimate;
+        }
+
+        function useUltimate() {
+            if (gameState.isRunning && gameState.player) {
+                gameState.player.useUltimate();
+            }
+        }
+
+        function createWalls() {
+            gameState.walls = [];
+
+            if (gameState.selectedMap === 'bountyHeist') {
+                gameState.walls.push({x: 500, y: 500, w: 300, h: 50});
+                gameState.walls.push({x: 700, y: 700, w: 50, h: 300});
+                gameState.walls.push({x: 1200, y: 600, w: 200, h: 80});
+                gameState.walls.push({x: 1500, y: 1200, w: 100, h: 200});
+                gameState.walls.push({x: 300, y: 1400, w: 400, h: 60});
+            } else if (gameState.selectedMap === 'showdown') {
+                gameState.walls.push({x: 400, y: 400, w: 200, h: 200});
+                gameState.walls.push({x: 1400, y: 400, w: 200, h: 200});
+                gameState.walls.push({x: 400, y: 1400, w: 200, h: 200});
+                gameState.walls.push({x: 1400, y: 1400, w: 200, h: 200});
+                gameState.walls.push({x: 900, y: 900, w: 200, h: 200});
+            } else {
+                gameState.walls.push({x: 600, y: 400, w: 400, h: 100});
+                gameState.walls.push({x: 1000, y: 800, w: 100, h: 500});
+                gameState.walls.push({x: 400, y: 1200, w: 600, h: 80});
+            }
+
+            // Отрисовка стен
+            const world = document.getElementById('world');
+            world.innerHTML = '';
+            for (let wall of gameState.walls) {
+                const wallEl = document.createElement('div');
+                wallEl.className = 'wall';
+                wallEl.style.left = wall.x + 'px';
+                wallEl.style.top = wall.y + 'px';
+                wallEl.style.width = wall.w + 'px';
+                wallEl.style.height = wall.h + 'px';
+                world.appendChild(wallEl);
+            }
+        }
+
+        function startBattle() {
+            const canvas = document.getElementById('gameCanvas');
+            const world = document.getElementById('world');
+
+            // Очистка
+            canvas.querySelectorAll('.player').forEach(el => el.remove());
+            canvas.querySelectorAll('.bullet').forEach(el => el.remove());
+            canvas.querySelectorAll('.trajectory-line').forEach(el => el.remove());
+            canvas.querySelectorAll('.trajectory-point').forEach(el => el.remove());
+
+            gameState.bullets = [];
+            gameState.enemies = [];
+            gameState.battleLog = [];
+
+            // Установка класса карты
+            world.className = `world map-${gameState.selectedMap}`;
+
+            // Создание стен
+            createWalls();
+
+            // Создание игрока
+            const brawler = BRAWLERS[gameState.selectedBrawler];
+            gameState.player = new Player(brawler, 1000, 1000);
+
+            // Создание врагов
+            const brawlerNames = Object.keys(BRAWLERS).filter(k => k !== gameState.selectedBrawler);
+            const numEnemies = 3;
+
+            for (let i = 0; i < numEnemies; i++) {
+                const randomEnemy = brawlerNames[Math.floor(Math.random() * brawlerNames.length)];
+                let x, y, valid;
+                do {
+                    valid = true;
+                    x = Math.random() * 1500 + 250;
+                    y = Math.random() * 1500 + 250;
+                    if (Math.hypot(x - gameState.player.x, y - gameState.player.y) < 300) valid = false;
+                } while (!valid);
+                gameState.enemies.push(new Enemy(randomEnemy, x, y));
+            }
+
+            gameState.gameStats.damageDealt = 0;
+            gameState.gameStats.enemiesDefeated = 0;
+            gameState.isRunning = true;
+
+            addLog(`⚔️ Battle started!`);
+            addLog(`Enemies: ${numEnemies}`);
+            gameLoop();
+        }
+
+        function gameLoop() {
+            if (!gameState.isRunning) return;
+
+            // Обновление игрока
+            if (gameState.player && gameState.player.isAlive) {
+                gameState.player.update(keys);
+            }
+
+            // Обновление врагов
+            for (let enemy of gameState.enemies) {
+                if (enemy.isAlive) {
+                    enemy.update(gameState.player);
+                }
+            }
+
+            // Обновление пуль
+            for (let i = gameState.bullets.length - 1; i >= 0; i--) {
+                const bullet = gameState.bullets[i];
+                bullet.x += bullet.vx;
+                bullet.y += bullet.vy;
+                bullet.lifetime--;
+
+                if (bullet.lifetime <= 0) {
+                    gameState.bullets.splice(i, 1);
+                    continue;
+                }
+
+                // Столкновение с игроком
+                if (bullet.owner === 'enemy' && gameState.player && gameState.player.isAlive) {
+                    const dist = Math.hypot(bullet.x - gameState.player.x, bullet.y - gameState.player.y);
+                    if (dist < 30) {
+                        gameState.gameStats.damageDealt += Math.floor(bullet.damage);
+                        if (gameState.player.takeDamage(bullet.damage)) {
+                            endBattle(false);
+                            return;
+                        }
+                        createDamageNumber(bullet.x, bullet.y, Math.floor(bullet.damage), 'damage-red');
+                        gameState.bullets.splice(i, 1);
+                        continue;
+                    }
+                }
+
+                // Столкновение с врагами
+                if (bullet.owner === 'player') {
+                    for (let j = 0; j < gameState.enemies.length; j++) {
+                        const enemy = gameState.enemies[j];
+                        if (!enemy.isAlive) continue;
+                        const dist = Math.hypot(bullet.x - enemy.x, bullet.y - enemy.y);
+                        if (dist < 30) {
+                            gameState.gameStats.damageDealt += Math.floor(bullet.damage);
+                            if (enemy.takeDamage(bullet.damage)) {
+                                enemy.isAlive = false;
+                                gameState.gameStats.enemiesDefeated++;
+                                addLog(`⚡ ${enemy.brawler.name} defeated!`);
+                                
+                                let aliveEnemies = gameState.enemies.filter(e => e.isAlive).length;
+                                if (aliveEnemies === 0) {
+                                    endBattle(true);
+                                    return;
+                                }
+                            }
+                            createDamageNumber(bullet.x, bullet.y, Math.floor(bullet.damage), 'damage-green');
+                            gameState.bullets.splice(i, 1);
+                            break;
+                        }
+                    }
+                } else if (bullet.owner === 'enemy') {
+                    // Враги стреляют друг в друга
+                    for (let j = 0; j < gameState.enemies.length; j++) {
+                        const enemy = gameState.enemies[j];
+                        if (!enemy.isAlive || enemy.brawlerName === bullet.brawlerName) continue;
+                        const dist = Math.hypot(bullet.x - enemy.x, bullet.y - enemy.y);
+                        if (dist < 30) {
+                            if (enemy.takeDamage(bullet.damage)) {
+                                enemy.isAlive = false;
+                                addLog(`💥 ${enemy.brawler.name} eliminated!`);
+                            }
+                            gameState.bullets.splice(i, 1);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // Отрисовка пуль
+            document.querySelectorAll('.bullet').forEach(el => el.remove());
+            for (let bullet of gameState.bullets) {
+                if (!bullet.element) {
+                    bullet.element = document.createElement('div');
+                    bullet.element.className = `bullet bullet-${bullet.brawlerName}`;
+                    document.getElementById('world').appendChild(bullet.element);
+                }
+                bullet.element.style.left = (bullet.x - 6) + 'px';
+                bullet.element.style.top = (bullet.y - 6) + 'px';
+            }
+
+            updateCamera();
+            document.getElementById('playerHealthDisplay').textContent = gameState.player ? gameState.player.health : 0;
+            document.getElementById('damageDealtDisplay').textContent = gameState.gameStats.damageDealt;
+            updateUltBar();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function createDamageNumber(x, y, damage, cssClass) {
+            const num = document.createElement('div');
+            num.className = `damage-number ${cssClass}`;
+            num.textContent = damage;
+            num.style.left = (x - gameState.cameraX) + 'px';
+            num.style.top = (y - gameState.cameraY) + 'px';
+            document.getElementById('gameCanvas').appendChild(num);
+            setTimeout(() => num.remove(), 1000);
+        }
+
+        function endBattle(victory) {
+            gameState.isRunning = false;
+
+            if (victory) {
+                const credits = 150 + gameState.gameStats.enemiesDefeated * 75;
+                gameState.gameStats.credits += credits;
+                gameState.gameStats.wins++;
+                gameState.gameStats.level += 1;
+
+                document.getElementById('modalTitle').textContent = '🏆 VICTORY!';
+                document.getElementById('modalText').textContent = `You defeated ${gameState.gameStats.enemiesDefeated} enemies!`;
+                document.getElementById('creditsEarned').textContent = credits;
+                addLog('🏆 VICTORY!');
+            } else {
+                document.getElementById('modalTitle').textContent = '💀 DEFEAT!';
+                document.getElementById('modalText').textContent = `You were defeated!`;
+                document.getElementById('creditsEarned').textContent = '0';
+                addLog('💀 DEFEAT!');
+            }
+
+            updateStats();
+            document.getElementById('gameOverModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('gameOverModal').classList.add('hidden');
+        }
+
+        function updateStats() {
+            document.getElementById('creditsDisplay').textContent = gameState.gameStats.credits;
+            document.getElementById('levelDisplay').textContent = gameState.gameStats.level;
+            document.getElementById('winsDisplay').textContent = gameState.gameStats.wins;
+        }
+
+        function resetGame() {
+            gameState.gameStats = { credits: 0, level: 1, wins: 0, damageDealt: 0, enemiesDefeated: 0 };
+            gameState.isRunning = false;
+            document.getElementById('gameCanvas').innerHTML = '<div class="ammo-display" id="ammoDisplay">Ammo: 0</div><div class="world" id="world"></div>';
+            document.getElementById('gameOverModal').classList.add('hidden');
+            updateStats();
+            addLog('🔄 Game reset!');
+        }
+
+        window.addEventListener('load', () => {
+            renderBrawlers();
+            updateStats();
+            addLog('👋 Select brawler & map!');
+        });
+    </script>
+</body>
+</html>
